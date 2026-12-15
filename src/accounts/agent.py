@@ -12,6 +12,7 @@ from src.accounts.infra import (
     account_summary_text,
     adjust_account_value,
     create_new_account,
+    deactivate_account,
     get_active_account_by_name,
     liquid_summary_text,
     update_account,
@@ -20,7 +21,7 @@ from src.accounts.model import AccountType
 from src.agent.helpers import _confirm
 from src.helpers import cents_to_dollars_str
 from src.transactions.model import TransactionType
-from src.view_helpers import get_active_accounts, new_table
+from src.view_helpers import format_account_value, get_active_accounts, new_table
 
 
 @beta_tool
@@ -242,3 +243,35 @@ def update_accounts(updates: list[dict]) -> str:
             session.rollback()
             return f"Update failed: {e}. Some changes may not have been applied; ask the user how to proceed."
     return f"Confirmed. Updated {len(staged)} account(s)."
+
+
+@beta_tool
+def deactivate_accounts(account_names: list[str]) -> str:
+    """Deactivate (soft-delete) one or more accounts, after showing a summary table
+    and getting confirmation. A deactivated account stops appearing in summaries and
+    totals, but its history is preserved.
+
+    `account_names` is a list of the account names to deactivate. Call list_accounts
+    first to resolve the exact names. Deactivating an account does NOT move its balance
+    anywhere — if the user is paying off or emptying an account, handle that first
+    (e.g. transfer_funds or pay_credit) and deactivate only once it is settled.
+
+    Returns a message stating whether the user confirmed.
+    """
+    staged = []
+    for name in account_names:
+        account = get_active_account_by_name(session, name)
+        if not account:
+            return f"No active account named '{name}'. Nothing was changed; ask the user to clarify."
+        staged.append(account)
+
+    table = new_table("Account", "Type", "Balance", justify_first_right=False)
+    for account in staged:
+        table.add_row(account.name, account.type.value, format_account_value(account))
+
+    if not _confirm(table, "Deactivate these accounts?"):
+        return "User declined. Nothing was changed. Ask what they'd like to do instead."
+
+    for account in staged:
+        deactivate_account(session, account.name)
+    return f"Confirmed. Deactivated {len(staged)} account(s)."

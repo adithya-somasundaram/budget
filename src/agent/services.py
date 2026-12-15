@@ -39,7 +39,7 @@ Conventions you MUST follow:
   When the user says they "moved", "transferred", or "sent money between my accounts", that
   is transfer_funds, not a transaction. When they say they "paid" a credit card, that is
   pay_credit. When in doubt which account is which, call list_accounts first.
-- The write tools (record_transactions, create_accounts, adjust_accounts, update_accounts, transfer_funds, pay_credit, set_budgets) show the user a
+- The write tools (record_transactions, create_accounts, adjust_accounts, update_accounts, deactivate_accounts, transfer_funds, pay_credit, set_budgets) show the user a
   summary and ask for confirmation themselves. Do not ask for confirmation in text
   first; just call the tool with your best proposal. If a tool reports the user
   declined, ask what they want to change and try again.
