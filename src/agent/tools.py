@@ -14,6 +14,7 @@ about to change.
 from src.accounts.agent import (
     adjust_accounts,
     create_accounts,
+    deactivate_accounts,
     list_accounts,
     show_liquid_summary,
     show_summary,
@@ -32,6 +33,7 @@ ALL_TOOLS = [
     create_accounts,
     adjust_accounts,
     update_accounts,
+    deactivate_accounts,
     transfer_funds,
     pay_credit,
     set_budgets,
